@@ -36,6 +36,17 @@ AC-1: "In the dashboard screenshots, both funnel groups are labeled with user co
   }
 
 - Mock counts these numbers come from (src/mocks/mockAggregation.ts): 资源 hall 浏览 1280 → 对接请求 216; 活动 浏览 1850 → 报名 342 → 签到 289. The rendered labels follow deterministically: 216/1280 = 16.875% → round1 → 16.9%; 342/1850 = 18.486% → 18.5%; 289/342 = 84.5029% → 84.5%; first steps are the 100% baseline.
+- The option builder materializes static label strings at build time (src/chartOptions.ts), which is exactly what the tests assert — no callback is passed to ECharts:
+
+  export function buildFunnelOption(steps: FunnelStep[]) {
+    const format = funnelLabelFormatter(steps);
+    const seriesData = steps.map((s, i) => ({
+      value: s.count,
+      label: { show: true, position: 'right', formatter: format(i) },
+    }));
+    // seriesData[i].label.formatter is a plain string such as '1280人 · 100%'
+    // (format(i) is invoked here, at option-build time)...
+  }
 - Tests (tests/funnel.test.tsx): the 资源大厅 option asserts data[0].label.formatter === '1280人 · 100%' and data[1].label.formatter === '216人 · 16.9%'; the 活动 option asserts '1850人 · 100%', '342人 · 18.5%', '289人 · 84.5%'; yAxis.data equals ['浏览','对接请求'] and ['浏览','报名','签到']; both chart containers are asserted present; a rate array covers every step with a real number (no NaN); previous count = 0 yields rate 0 (no division by zero); a single-step funnel renders '500人 · 100%'.
 - Screenshot evidence: screenshots/panel_populated.png (populated state) shows BOTH funnel groups in the dashboard with every step labeled — 资源大厅 group: 浏览 1280人 · 100%, 对接请求 216人 · 16.9%; 活动 group: 浏览 1850人 · 100%, 报名 342人 · 18.5%, 签到 289人 · 84.5%. screenshots/panel_empty.png is the empty-data state with 暂无数据 hints and axes kept.
 
