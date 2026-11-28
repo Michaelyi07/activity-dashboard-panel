@@ -5,3 +5,4 @@ __pycache__/
 evidence/precheck_result_*.json
 *.log
 dist/
+evidence/submit_1880.py
