@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 describe('funnelLabelFormatter (unit)', () => {
-  it('rounds to one decimal (half-up)', () => {
+  it('rounds to one decimal', () => {
     expect(round1(16.875)).toBe(16.9);
     expect(round1(18.486)).toBe(18.5);
     expect(round1(84.5029)).toBe(84.5);

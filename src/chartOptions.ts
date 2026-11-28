@@ -7,13 +7,14 @@ import type { FunnelStep, TrendPoint } from './types';
 
 export const FUNNEL_COUNT_SUFFIX = '人';
 
-/** 一步一位小数的舍入（half-up via Math.round）。 */
+/** 一步一位小数的舍入。所有输入均为非负百分比，无负数边界情形。 */
 export function round1(value: number): number {
   return Math.round(value * 10) / 10;
 }
 
 /** 每步转化率（%）：首步 100（基线），其后 = 本步人数 / 上一步人数 × 100。
- * 上一步人数为 0 时记 0（无人可流转，避免除零与 NaN）。 */
+ * 上一步人数为 0 时记 0（无人可流转，避免除零与 NaN）。
+ * 所有输入为非负人数，比值非负，一位小数无负数舍入边界。 */
 export function funnelStepRates(steps: { count: number }[]): number[] {
   return steps.map((step, i) => {
     if (i === 0) {

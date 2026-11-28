@@ -11,7 +11,7 @@ Panel components (src/components/): ActivityPanel.tsx (loading / ready / empty /
 ## Acceptance criteria mapping (AC quoted verbatim)
 
 AC-1: "In the dashboard screenshots, both funnel groups are labeled with user counts and conversion rates"
-- Implementation: buildFunnelOption() attaches a per-bar label to EVERY step of BOTH funnel groups (资源大厅: 浏览 → 对接请求; 活动: 浏览 → 报名 → 签到; step names verbatim from the ticket scope). Each label carries headcount AND conversion rate: the rate of each step is measured against the previous step (first step = 100% baseline), one decimal, half-up rounding — so every step including the last one carries both numbers, and there is no rate-less step.
+- Implementation: buildFunnelOption() attaches a per-bar label to EVERY step of BOTH funnel groups (资源大厅: 浏览 → 对接请求; 活动: 浏览 → 报名 → 签到; step names verbatim from the ticket scope). Each label carries headcount AND conversion rate: the rate of each step is measured against the previous step (first step = 100% baseline), one decimal rounding (all inputs are non-negative percentages of step counts, so no negative rounding boundary) — so every step including the last one carries both numbers, and there is no rate-less step.
 - Core excerpts (src/chartOptions.ts):
 
   export function round1(value: number): number {
@@ -37,7 +37,7 @@ AC-1: "In the dashboard screenshots, both funnel groups are labeled with user co
 
 - Mock counts these numbers come from (src/mocks/mockAggregation.ts): 资源 hall 浏览 1280 → 对接请求 216; 活动 浏览 1850 → 报名 342 → 签到 289. The rendered labels follow deterministically: 216/1280 = 16.875% → round1 → 16.9%; 342/1850 = 18.486% → 18.5%; 289/342 = 84.5029% → 84.5%; first steps are the 100% baseline.
 - Tests (tests/funnel.test.tsx): the 资源大厅 option asserts data[0].label.formatter === '1280人 · 100%' and data[1].label.formatter === '216人 · 16.9%'; the 活动 option asserts '1850人 · 100%', '342人 · 18.5%', '289人 · 84.5%'; yAxis.data equals ['浏览','对接请求'] and ['浏览','报名','签到']; both chart containers are asserted present; a rate array covers every step with a real number (no NaN); previous count = 0 yields rate 0 (no division by zero); a single-step funnel renders '500人 · 100%'.
-- Screenshot evidence: screenshots/panel_populated.png shows both funnel groups with every step labeled (headcount · conversion rate).
+- Screenshot evidence: screenshots/panel_populated.png (populated state) shows BOTH funnel groups in the dashboard with every step labeled — 资源大厅 group: 浏览 1280人 · 100%, 对接请求 216人 · 16.9%; 活动 group: 浏览 1850人 · 100%, 报名 342人 · 18.5%, 签到 289人 · 84.5%. screenshots/panel_empty.png is the empty-data state with 暂无数据 hints and axes kept.
 
 AC-2: "Page paths not in the mapping table are displayed as-is without errors (unit test)"
 - Implementation (src/pageNameMap.ts):
@@ -90,6 +90,6 @@ Delivered exactly the panel: two metric cards (认证覆盖率 / 月活跃会员
 
 ## Declared conventions
 
-- Funnel labels: every step carries headcount AND conversion rate; each step's rate is measured against the previous step (first step = 100% baseline), one decimal half-up rounding, derived in code from the counts (funnelStepRates) — every step including the last carries both numbers.
+- Funnel labels: every step carries headcount AND conversion rate; each step's rate is measured against the previous step (first step = 100% baseline), one decimal rounding, derived in code from the counts (funnelStepRates) — every step including the last carries both numbers.
 - Top-10 mechanism: TopPagesTable sorts incoming pages by PV descending and caps the render at 10 rows in code, so the table stays correct even if the future aggregation endpoint returns unsorted or untruncated data.
 - Component-library choice: the platform convention for the workbench frontend is React + TypeScript + TDesign. The panel ships self-contained UI primitives (plain React elements for cards/table) and uses ECharts for the charts (TDesign has no chart engine). Rationale: the panel mounts into the S2-WB workbench which already provides the TDesign system, so the panel avoids a hard runtime dependency on a second component library; the mapping to TDesign primitives is 1:1 if the core team prefers it (documented in README).

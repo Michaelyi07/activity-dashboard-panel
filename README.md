@@ -73,8 +73,8 @@ Every funnel step is labeled with its headcount AND its conversion rate: the
 rate of each step is measured against the PREVIOUS step (the first step is the
 100% baseline; a zero previous count yields 0, never NaN). Rates are derived in
 code from the step counts (`funnelStepRates` in `src/chartOptions.ts`, one
-decimal, half-up), so every step — including the last one — carries both
-numbers. All conventions are asserted by `tests/funnel.test.tsx`.
+decimal), so every step — including the last one — carries both numbers. All
+conventions are asserted by `tests/funnel.test.tsx`.
 
 ## Top-10 mechanism
 
