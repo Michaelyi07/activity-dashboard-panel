@@ -37,7 +37,7 @@ npx tsc --noEmit     # strict type check, 0 errors expected
 npx vitest run       # unit + component tests (jsdom)
 npm run dev          # local dev server
 npm run build        # production build to dist/
-npx vite preview     # serve the build, then open http://localhost:4173
+npx vite preview     # serve the build, then open the printed local URL
 ```
 
 Demo routes: `/` renders the populated panel, `/?mode=empty` renders the empty

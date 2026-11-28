@@ -1,23 +1,76 @@
-Solution — Mini-program activity panel: charts and page ranking
+Solution — mini-program activity panel: charts and page ranking
 
-Public repo (anonymously retrievable, contains every file named below):
-https://github.com/Michaelyi07/{repo}
-Commit: @HEAD7@ (pushed @TODAY@; full SHA @HEAD@).
+Public repo (anonymously retrievable, every file named below is tracked in it):
+https://github.com/Michaelyi07/activity-dashboard-panel
+Commit: @HEAD7@ (full SHA @HEAD@).
 
-## Deliverables (all in the repo)
+## Deliverables
 
-(TODO 逐件列出，正文点名的每个文件必须 git ls-files 可查)
+Panel components (src/components/): ActivityPanel.tsx (loading / ready / empty / error state machine), MetricCard.tsx, ActivityLineChart.tsx, FunnelBars.tsx, TopPagesTable.tsx, EChart.tsx. Mapping table (src/pageNameMap.ts): PAGE_NAME_MAP export + displayName(). Chart option builders (src/chartOptions.ts). Mocks (src/mocks/mockAggregation.ts) on the aggregation contract types (src/types.ts). Screenshots (screenshots/panel_populated.png, screenshots/panel_empty.png). Unit tests (tests/, 7 files, 43 tests). README.md (run/test/integration points), VERIFICATION.md (real command outputs).
 
-## Acceptance criteria — how each is met and verified
+## Acceptance criteria mapping (AC quoted verbatim)
 
-(TODO AC 逐条：原文逐字引用 → 实现物+测试 id+真实输出。数字由 pytest 输出复制，禁手写)
+AC-1: "In the dashboard screenshots, both funnel groups are labeled with user counts and conversion rates"
+- Implementation: buildFunnelOption() attaches a per-bar label to every step of BOTH funnel groups (资源大厅: 浏览 → 对接请求; 活动: 浏览 → 报名 → 签到; step names verbatim from the ticket scope). The label text is produced by funnelLabelFormatter(): non-final steps render `<count>人 · <rate>%`, the final step renders `<count>人` only.
+- Core excerpt (src/chartOptions.ts):
 
-## Verification record (real commands, raw outputs)
+  export function funnelLabelFormatter(steps: FunnelStep[]) {
+    return (dataIndex: number) => {
+      const step = steps[dataIndex];
+      if (!step) return '';
+      if (step.conversionToNext === null) return `${step.count}人`;
+      return `${step.count}人 · ${step.conversionToNext}%`;
+    };
+  }
 
-```
-$ (TODO)
-```
+- Tests (tests/funnel.test.tsx): the 资源大厅 option asserts data[0].label.formatter === '1280人 · 16.9%' and data[1].label.formatter === '216人'; the 活动 option asserts '1850人 · 18.5%', '342人 · 84.5%', '289人'; yAxis.data equals ['浏览','对接请求'] and ['浏览','报名','签到']; both chart containers are asserted present; a single-step funnel renders the count label only (edge asserted).
+- Screenshot evidence: screenshots/panel_populated.png shows both funnel groups with every step labeled (headcount · conversion rate).
 
-## Scope and boundaries
+AC-2: "Page paths not in the mapping table are displayed as-is without errors (unit test)"
+- Implementation (src/pageNameMap.ts):
 
-(TODO 报价/排除项/revision 逐字对齐 scope.json)
+  export function displayName(path: string | null | undefined): string {
+    if (path === null || path === undefined) return '—';
+    const key = path as KnownPagePath;
+    return PAGE_NAME_MAP[key] ?? path;
+  }
+
+- Tests (tests/pageName.test.ts): a mapped path renders the Chinese page name; an unmapped path renders the raw path string unchanged; null/undefined render '—' (not "undefined"); a no-throw loop covers empty string, '/', 'no-slash', a Chinese path, whitespace and null/undefined. tests/topPages.test.tsx additionally asserts the table renders the unmapped path /q4-roadshow-landing as-is in the UI layer.
+
+AC-3: "A screenshot of the empty data state is available"
+- screenshots/panel_empty.png: every chart keeps its axes plus an in-chart 暂无数据 hint (option.graphic text element), empty-state banners show for cards/table sections, table headers (页面名称 / PV / UV) are kept, metric cards show 环比 —.
+- Tests: tests/panel.test.tsx (empty state) asserts data-status="empty" with all chart containers present and banners visible; tests/funnel.test.tsx and tests/line.test.tsx assert the empty options carry graphic[0].style.text === '暂无数据' with axes shown.
+
+## Verification record (real commands and raw output)
+
+Environment: Windows 10 (10.0.19045); Node v22.22.2; npm 10.9.7; react 18.3.1; react-dom 18.3.1; echarts 5.6.0; typescript 5.6.3; vitest 3.2.7; jsdom 25.0.1; @testing-library/react 16.3.3 (installed 2026-11-28).
+
+$ npx tsc --noEmit
+(no output, exit code 0 — zero type errors under strict mode)
+
+$ npx vitest run
+ ✓ tests/topPages.test.tsx (6 tests) 398ms
+ ✓ tests/panel.test.tsx (7 tests) 521ms
+ ✓ tests/funnel.test.tsx (9 tests) 271ms
+ ✓ tests/line.test.tsx (4 tests) 228ms
+ ✓ tests/metricCards.test.tsx (5 tests) 112ms
+ ✓ tests/pageName.test.ts (6 tests) 11ms
+ ✓ tests/mock.test.ts (6 tests) 331ms
+
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+
+$ npm run build
+dist/assets/index-DPnSMxiP.js   1,190.93 kB │ gzip: 394.10 kB
+dist/assets/index-De_zrRM6.css    1.51 kB │ gzip:   0.66 kB
+✓ built in 10.29s
+
+Screenshots were taken in headless Chromium (1440px viewport, full page) against the production build served by vite preview.
+
+## Mocks and integration points
+
+fetchPanelAggregation() in src/mocks/mockAggregation.ts is the panel's single data source (interface stub per the ticket dependency note); the data contract lives in src/types.ts. Integration: replace the fetchPanelAggregation implementation with the real API client and keep the contract. Funnel step names, metric labels and page names are verbatim from the ticket scope. All data is fictional; no real personal or enterprise information; no client name appears anywhere.
+
+## Scope boundaries respected
+
+Delivered exactly the panel: two metric cards (认证覆盖率 / 月活跃会员企业占比, each with month-over-month change), the daily/monthly activity line chart, the two funnel bar groups with per-step headcount and conversion rate labels, the top-10 pages table (页面名称 / PV / UV with inline bars in cells), the Chinese page-name mapping table shipped with the component, mocks, screenshots, unit tests, README and VERIFICATION.md. The real aggregation endpoint, real-data wiring, auth scope logic and third-party API costs are excluded per the agreed scope.
