@@ -23,18 +23,18 @@ vi.mock('echarts', () => {
 });
 
 import { FunnelBars } from '../src/components/FunnelBars';
-import { funnelLabelFormatter, buildFunnelOption } from '../src/chartOptions';
+import { funnelLabelFormatter, funnelStepRates, round1, buildFunnelOption } from '../src/chartOptions';
 import type { FunnelStep } from '../src/types';
 
 const RESOURCE_HALL: FunnelStep[] = [
-  { label: '浏览', count: 1280, conversionToNext: 16.9 },
-  { label: '对接请求', count: 216, conversionToNext: null },
+  { label: '浏览', count: 1280 },
+  { label: '对接请求', count: 216 },
 ];
 
 const EVENTS: FunnelStep[] = [
-  { label: '浏览', count: 1850, conversionToNext: 18.5 },
-  { label: '报名', count: 342, conversionToNext: 84.5 },
-  { label: '签到', count: 289, conversionToNext: null },
+  { label: '浏览', count: 1850 },
+  { label: '报名', count: 342 },
+  { label: '签到', count: 289 },
 ];
 
 function lastOption(): any {
@@ -49,22 +49,45 @@ beforeEach(() => {
 });
 
 describe('funnelLabelFormatter (unit)', () => {
-  it('formats count + conversion-to-next for non-final steps', () => {
-    const f = funnelLabelFormatter(RESOURCE_HALL);
-    expect(f(0)).toBe('1280人 · 16.9%');
+  it('rounds to one decimal (half-up)', () => {
+    expect(round1(16.875)).toBe(16.9);
+    expect(round1(18.486)).toBe(18.5);
+    expect(round1(84.5029)).toBe(84.5);
   });
 
-  it('formats count only for the final step (no next step)', () => {
-    const f = funnelLabelFormatter(RESOURCE_HALL);
-    expect(f(1)).toBe('216人');
-    const g = funnelLabelFormatter(EVENTS);
-    expect(g(2)).toBe('289人');
+  it('every step is labeled with headcount + conversion rate (rate vs previous step)', () => {
+    const f = funnelLabelFormatter(EVENTS);
+    // 首步为基线 100%；其后每步 = 本步人数 / 上一步人数 × 100
+    expect(f(0)).toBe('1850人 · 100%');
+    expect(f(1)).toBe('342人 · 18.5%');
+    expect(f(2)).toBe('289人 · 84.5%');
+    const g = funnelLabelFormatter(RESOURCE_HALL);
+    expect(g(0)).toBe('1280人 · 100%');
+    expect(g(1)).toBe('216人 · 16.9%');
   });
 
-  it('single-step funnel renders the count label only', () => {
-    const single: FunnelStep[] = [{ label: '浏览', count: 500, conversionToNext: null }];
+  it('funnelStepRates covers the last step too (no rate-less step)', () => {
+    const rates = funnelStepRates(EVENTS);
+    expect(rates).toHaveLength(3);
+    for (const r of rates) {
+      expect(typeof r).toBe('number');
+      expect(Number.isNaN(r)).toBe(false);
+    }
+  });
+
+  it('single-step funnel renders count + baseline 100%', () => {
+    const single: FunnelStep[] = [{ label: '浏览', count: 500 }];
     const f = funnelLabelFormatter(single);
-    expect(f(0)).toBe('500人');
+    expect(f(0)).toBe('500人 · 100%');
+  });
+
+  it('previous count = 0 yields rate 0 (no division by zero, no NaN)', () => {
+    const steps: FunnelStep[] = [
+      { label: '浏览', count: 0 },
+      { label: '报名', count: 0 },
+    ];
+    expect(funnelStepRates(steps)).toEqual([100, 0]);
+    expect(() => funnelLabelFormatter(steps)(1)).not.toThrow();
   });
 
   it('returns empty string for out-of-range index (never throws)', () => {
@@ -78,8 +101,8 @@ describe('FunnelBars component (both funnel groups labeled)', () => {
   it('资源大厅 funnel option carries count + conversion labels per step', () => {
     render(<FunnelBars title="资源大厅" steps={RESOURCE_HALL} />);
     const option = lastOption();
-    expect(option.series[0].data[0].label.formatter).toBe('1280人 · 16.9%');
-    expect(option.series[0].data[1].label.formatter).toBe('216人');
+    expect(option.series[0].data[0].label.formatter).toBe('1280人 · 100%');
+    expect(option.series[0].data[1].label.formatter).toBe('216人 · 16.9%');
     // 步骤名逐字为订单原文
     expect(option.yAxis.data).toEqual(['浏览', '对接请求']);
   });
@@ -87,9 +110,9 @@ describe('FunnelBars component (both funnel groups labeled)', () => {
   it('活动 funnel option carries count + conversion labels per step', () => {
     render(<FunnelBars title="活动" steps={EVENTS} />);
     const option = lastOption();
-    expect(option.series[0].data[0].label.formatter).toBe('1850人 · 18.5%');
-    expect(option.series[0].data[1].label.formatter).toBe('342人 · 84.5%');
-    expect(option.series[0].data[2].label.formatter).toBe('289人');
+    expect(option.series[0].data[0].label.formatter).toBe('1850人 · 100%');
+    expect(option.series[0].data[1].label.formatter).toBe('342人 · 18.5%');
+    expect(option.series[0].data[2].label.formatter).toBe('289人 · 84.5%');
     expect(option.yAxis.data).toEqual(['浏览', '报名', '签到']);
   });
 

@@ -20,31 +20,31 @@ $ npx tsc --noEmit
 
 ```text
 $ npx vitest run
- ✓ tests/mock.test.ts (6 tests) 336ms
-   ✓ mock aggregation (interface stub) > fetchPanelAggregation resolves to the mock payload (stub swap point)  312ms
- ✓ tests/topPages.test.tsx (7 tests) 516ms
- ✓ tests/panel.test.tsx (7 tests) 558ms
-   ✓ ActivityPanel state machine > ready: populated data renders cards, line, BOTH funnels and the table  300ms
- ✓ tests/funnel.test.tsx (9 tests) 318ms
- ✓ tests/line.test.tsx (4 tests) 229ms
- ✓ tests/metricCards.test.tsx (5 tests) 120ms
+ ✓ tests/mock.test.ts (6 tests) 326ms
+   ✓ mock aggregation (interface stub) > fetchPanelAggregation resolves to the mock payload (stub swap point)  304ms
+ ✓ tests/topPages.test.tsx (7 tests) 556ms
+ ✓ tests/panel.test.tsx (7 tests) 595ms
+   ✓ ActivityPanel state machine > ready: populated data renders cards, line, BOTH funnels and the table  325ms
+ ✓ tests/funnel.test.tsx (11 tests) 346ms
+ ✓ tests/metricCards.test.tsx (5 tests) 116ms
+ ✓ tests/line.test.tsx (4 tests) 218ms
  ✓ tests/pageName.test.ts (6 tests) 10ms
 
  Test Files  7 passed (7)
-      Tests  44 passed (44)
-   Start at  22:07:02
-   Duration  17.21s (transform 545ms, setup 3.86s, collect 5.52s, tests 2.09s, environment 25.18s, prepare 3.17s)
+      Tests  46 passed (46)
+   Start at  22:12:48
+   Duration  17.75s (transform 634ms, setup 4.12s, collect 5.95s, tests 2.17s, environment 25.78s, prepare 3.23s)
 ```
 
 Coverage mapping to the acceptance criteria:
 
 - AC-1 (both funnel groups labeled with user counts and conversion rates):
-  `tests/funnel.test.tsx` — 资源大厅 option asserts `1280人 · 16.9%` / `216人`
-  and step names `['浏览','对接请求']`; 活动 option asserts `1850人 · 18.5%` /
-  `342人 · 84.5%` / `289人` and step names `['浏览','报名','签到']`; both chart
-  containers asserted present; single-step funnel renders the count label only.
-  Screenshot evidence: `screenshots/panel_populated.png` shows both groups with
-  every step labeled.
+  `tests/funnel.test.tsx` — 资源大厅 option asserts `1280人 · 100%` /
+  `216人 · 16.9%` and step names `['浏览','对接请求']`; 活动 option asserts
+  `1850人 · 100%` / `342人 · 18.5%` / `289人 · 84.5%` and step names
+  `['浏览','报名','签到']`; both chart containers asserted present; every step
+  (including the last) carries both numbers. Screenshot evidence:
+  `screenshots/panel_populated.png` shows both groups with every step labeled.
 - AC-2 (paths not in the mapping table displayed as-is without errors, unit
   test): `tests/pageName.test.ts` — mapped path → Chinese name, unmapped path →
   raw string unchanged, null/undefined → `—`, no throw on any input;
@@ -60,9 +60,9 @@ Coverage mapping to the acceptance criteria:
 
 ```text
 $ npm run build
-dist/assets/index-Ct7PB2A-.js   1,191.14 kB │ gzip: 394.24 kB
+dist/assets/index-Da8FIgZ7.js   1,191.14 kB │ gzip: 394.20 kB
 dist/assets/index-De_zrRM6.css    1.51 kB │ gzip:   0.66 kB
-✓ built in 10.69s
+✓ built in 15.77s
 ```
 
 ## Screenshots (real Chromium rendering)

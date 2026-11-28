@@ -58,16 +58,16 @@ export const MOCK_AGGREGATION: PanelAggregation = {
     { date: '2026-11-28', dau: 601, mau: 2824 },
   ],
   funnels: {
-    // 资源大厅（浏览 → 对接请求）
+    // 资源大厅（浏览 → 对接请求）；转化率由人数派生（见 chartOptions.funnelStepRates）
     resourceHall: [
-      { label: '浏览', count: 1280, conversionToNext: 16.9 },
-      { label: '对接请求', count: 216, conversionToNext: null },
+      { label: '浏览', count: 1280 },
+      { label: '对接请求', count: 216 },
     ],
     // 活动（浏览 → 报名 → 签到）
     events: [
-      { label: '浏览', count: 1850, conversionToNext: 18.5 },
-      { label: '报名', count: 342, conversionToNext: 84.5 },
-      { label: '签到', count: 289, conversionToNext: null },
+      { label: '浏览', count: 1850 },
+      { label: '报名', count: 342 },
+      { label: '签到', count: 289 },
     ],
   },
   topPages: [

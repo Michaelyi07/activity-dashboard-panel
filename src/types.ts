@@ -33,11 +33,6 @@ export interface FunnelStep {
   label: string;
   /** Headcount that reached this step. */
   count: number;
-  /**
-   * Conversion rate to the NEXT step, in percent (0-100), one decimal.
-   * null for the last step of the funnel (no next step exists).
-   */
-  conversionToNext: number | null;
 }
 
 export interface PageTraffic {

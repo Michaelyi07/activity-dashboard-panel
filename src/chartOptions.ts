@@ -1,23 +1,39 @@
 // 图表 option 构造器（纯函数，与渲染解耦，便于单元测试断言 option 内容）。
-// 两组漏斗的每步标签由 funnelLabelFormatter 产出：`<人数>人 · <转化率>%`；
-// 无下一步（conversionToNext === null）时只显示人数（单步漏斗边界：只渲染人数）。
+// 两组漏斗的每步标签由 funnelLabelFormatter 产出：`<人数>人 · <转化率>%`。
+// 转化率口径：每步相对上一步的转化（首步为基线 100%），一步一位小数——
+// 因此 EVERY step（含末步）都同时带人数与转化率，无缺率步骤。
 
 import type { FunnelStep, TrendPoint } from './types';
 
 export const FUNNEL_COUNT_SUFFIX = '人';
 
+/** 一步一位小数的舍入（half-up via Math.round）。 */
+export function round1(value: number): number {
+  return Math.round(value * 10) / 10;
+}
+
+/** 每步转化率（%）：首步 100（基线），其后 = 本步人数 / 上一步人数 × 100。
+ * 上一步人数为 0 时记 0（无人可流转，避免除零与 NaN）。 */
+export function funnelStepRates(steps: { count: number }[]): number[] {
+  return steps.map((step, i) => {
+    if (i === 0) {
+      return 100;
+    }
+    const prev = steps[i - 1].count;
+    return prev > 0 ? round1((step.count / prev) * 100) : 0;
+  });
+}
+
 export function funnelLabelFormatter(
   steps: FunnelStep[]
 ): (dataIndex: number) => string {
+  const rates = funnelStepRates(steps);
   return (dataIndex: number) => {
     const step = steps[dataIndex];
     if (!step) {
       return '';
     }
-    if (step.conversionToNext === null) {
-      return `${step.count}${FUNNEL_COUNT_SUFFIX}`;
-    }
-    return `${step.count}${FUNNEL_COUNT_SUFFIX} · ${step.conversionToNext}%`;
+    return `${step.count}${FUNNEL_COUNT_SUFFIX} · ${rates[dataIndex]}%`;
   };
 }
 

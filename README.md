@@ -25,7 +25,7 @@ no client name anywhere.
 | `src/components/EChart.tsx` | ECharts init/setOption/dispose wrapper with canvas-less fallback |
 | `src/mocks/mockAggregation.ts` | Fictional mock payload + `fetchPanelAggregation` stub + `EMPTY_AGGREGATION` |
 | `src/demo.tsx`, `index.html`, `src/demo.css` | Demo page used for the screenshots (`?mode=empty` renders the empty state) |
-| `tests/` | Vitest + Testing Library unit/component tests (7 files, 44 tests) |
+| `tests/` | Vitest + Testing Library unit/component tests (7 files, 46 tests) |
 | `screenshots/panel_populated.png` | Populated dashboard screenshot (funnel labels visible) |
 | `screenshots/panel_empty.png` | Empty-data screenshot (axes kept + 暂无数据 hints) |
 
@@ -67,12 +67,14 @@ self-contained for review. Mapping is 1:1 if the core team prefers TDesign
 primitives here: `MetricCard` → `tdesign-react` Card, `TopPagesTable` →
 `tdesign-react` Table with custom cell render for the inline bars.
 
-## Funnel label convention (declared)
+## Funnel label convention
 
-Every funnel step is labeled with its headcount and its conversion rate to the
-NEXT step. The last step of a funnel has no next step, so its conversion rate
-is undefined and it renders the headcount only — this convention (including
-the single-step edge case) is asserted by `tests/funnel.test.tsx`.
+Every funnel step is labeled with its headcount AND its conversion rate: the
+rate of each step is measured against the PREVIOUS step (the first step is the
+100% baseline; a zero previous count yields 0, never NaN). Rates are derived in
+code from the step counts (`funnelStepRates` in `src/chartOptions.ts`, one
+decimal, half-up), so every step — including the last one — carries both
+numbers. All conventions are asserted by `tests/funnel.test.tsx`.
 
 ## Top-10 mechanism
 

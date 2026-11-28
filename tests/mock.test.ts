@@ -16,9 +16,9 @@ describe('mock aggregation (interface stub)', () => {
     ]);
   });
 
-  it('final steps carry conversionToNext = null (no next step)', () => {
-    expect(MOCK_AGGREGATION.funnels.resourceHall.at(-1)?.conversionToNext).toBeNull();
-    expect(MOCK_AGGREGATION.funnels.events.at(-1)?.conversionToNext).toBeNull();
+  it('final steps still carry a count (rates are derived in the formatter)', () => {
+    expect(MOCK_AGGREGATION.funnels.resourceHall.at(-1)?.count).toBe(216);
+    expect(MOCK_AGGREGATION.funnels.events.at(-1)?.count).toBe(289);
   });
 
   it('topPages has exactly 10 entries with pv/uv numbers', () => {
