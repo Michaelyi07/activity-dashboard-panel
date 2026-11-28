@@ -20,18 +20,20 @@ $ npx tsc --noEmit
 
 ```text
 $ npx vitest run
- ✓ tests/topPages.test.tsx (6 tests) 398ms
- ✓ tests/panel.test.tsx (7 tests) 521ms
- ✓ tests/funnel.test.tsx (9 tests) 271ms
- ✓ tests/line.test.tsx (4 tests) 228ms
- ✓ tests/metricCards.test.tsx (5 tests) 112ms
- ✓ tests/pageName.test.ts (6 tests) 11ms
- ✓ tests/mock.test.ts (6 tests) 331ms
+ ✓ tests/mock.test.ts (6 tests) 336ms
+   ✓ mock aggregation (interface stub) > fetchPanelAggregation resolves to the mock payload (stub swap point)  312ms
+ ✓ tests/topPages.test.tsx (7 tests) 516ms
+ ✓ tests/panel.test.tsx (7 tests) 558ms
+   ✓ ActivityPanel state machine > ready: populated data renders cards, line, BOTH funnels and the table  300ms
+ ✓ tests/funnel.test.tsx (9 tests) 318ms
+ ✓ tests/line.test.tsx (4 tests) 229ms
+ ✓ tests/metricCards.test.tsx (5 tests) 120ms
+ ✓ tests/pageName.test.ts (6 tests) 10ms
 
  Test Files  7 passed (7)
-      Tests  43 passed (43)
-   Start at  21:55:31
-   Duration  16.91s (transform 676ms, setup 3.86s, collect 5.67s, tests 1.87s, environment 24.61s, prepare 3.20s)
+      Tests  44 passed (44)
+   Start at  22:07:02
+   Duration  17.21s (transform 545ms, setup 3.86s, collect 5.52s, tests 2.09s, environment 25.18s, prepare 3.17s)
 ```
 
 Coverage mapping to the acceptance criteria:
@@ -58,9 +60,9 @@ Coverage mapping to the acceptance criteria:
 
 ```text
 $ npm run build
-dist/assets/index-DPnSMxiP.js   1,190.93 kB │ gzip: 394.10 kB
+dist/assets/index-Ct7PB2A-.js   1,191.14 kB │ gzip: 394.24 kB
 dist/assets/index-De_zrRM6.css    1.51 kB │ gzip:   0.66 kB
-✓ built in 10.29s
+✓ built in 10.69s
 ```
 
 ## Screenshots (real Chromium rendering)

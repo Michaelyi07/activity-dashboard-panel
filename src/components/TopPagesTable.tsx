@@ -19,8 +19,10 @@ function InlineBar({ value, max, testId }: { value: number; max: number; testId:
 }
 
 export function TopPagesTable({ pages }: TopPagesTableProps) {
-  const maxPv = Math.max(0, ...pages.map((p) => p.pv));
-  const maxUv = Math.max(0, ...pages.map((p) => p.uv));
+  // 「前 10」为代码级机制：按 PV 降序取前 10 行（不依赖数据源已排序/已截断）
+  const top10 = [...pages].sort((a, b) => b.pv - a.pv).slice(0, 10);
+  const maxPv = Math.max(0, ...top10.map((p) => p.pv));
+  const maxUv = Math.max(0, ...top10.map((p) => p.uv));
   return (
     <section className="panel-section" data-testid="top-pages-section">
       <h3>访问量前 10 页面</h3>
@@ -33,7 +35,7 @@ export function TopPagesTable({ pages }: TopPagesTableProps) {
           </tr>
         </thead>
         <tbody>
-          {pages.map((p) => (
+          {top10.map((p) => (
             <tr key={p.path} data-testid="top-page-row">
               <td>{displayName(p.path)}</td>
               <td>
@@ -48,7 +50,7 @@ export function TopPagesTable({ pages }: TopPagesTableProps) {
           ))}
         </tbody>
       </table>
-      {pages.length === 0 ? (
+      {top10.length === 0 ? (
         <div className="empty-banner" data-testid="empty-banner">
           暂无数据
         </div>

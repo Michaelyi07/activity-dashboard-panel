@@ -61,6 +61,24 @@ describe('TopPagesTable', () => {
     expect(screen.queryByTestId('top-page-row')).not.toBeInTheDocument();
   });
 
+  it('enforces the top-10 mechanism in code: sorts by PV desc and caps at 10 rows', () => {
+    // 15 条乱序数据 → 仍只渲染 10 行，且 PV 最高者在首行
+    const pages: PageTraffic[] = Array.from({ length: 15 }, (_, i) => ({
+      path: `/p${i}`,
+      pv: (i + 1) * 100,
+      uv: (i + 1) * 50,
+    }));
+    // 打乱顺序：最低 PV 放最前
+    const shuffled = [pages[14], ...pages.slice(0, 14)];
+    render(<TopPagesTable pages={shuffled} />);
+    const rows = screen.getAllByTestId('top-page-row');
+    expect(rows).toHaveLength(10);
+    // 首行 = PV 最高（1500）
+    expect(rows[0]).toHaveTextContent('1500');
+    // 第 11 名（/p4, pv 500）不在表内
+    expect(screen.queryByText('/p4')).not.toBeInTheDocument();
+  });
+
   it('each row shows raw PV/UV numbers next to the bars', () => {
     render(<TopPagesTable pages={[PAGES[0]]} />);
     const row = screen.getAllByTestId('top-page-row')[0];

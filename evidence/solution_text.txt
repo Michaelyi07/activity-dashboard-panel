@@ -6,7 +6,7 @@ Commit: @HEAD7@ (full SHA @HEAD@).
 
 ## Deliverables
 
-Panel components (src/components/): ActivityPanel.tsx (loading / ready / empty / error state machine), MetricCard.tsx, ActivityLineChart.tsx, FunnelBars.tsx, TopPagesTable.tsx, EChart.tsx. Mapping table (src/pageNameMap.ts): PAGE_NAME_MAP export + displayName(). Chart option builders (src/chartOptions.ts). Mocks (src/mocks/mockAggregation.ts) on the aggregation contract types (src/types.ts). Screenshots (screenshots/panel_populated.png, screenshots/panel_empty.png). Unit tests (tests/, 7 files, 43 tests). README.md (run/test/integration points), VERIFICATION.md (real command outputs).
+Panel components (src/components/): ActivityPanel.tsx (loading / ready / empty / error state machine), MetricCard.tsx, ActivityLineChart.tsx, FunnelBars.tsx, TopPagesTable.tsx, EChart.tsx. Mapping table (src/pageNameMap.ts): PAGE_NAME_MAP export + displayName(). Chart option builders (src/chartOptions.ts). Mocks (src/mocks/mockAggregation.ts) on the aggregation contract types (src/types.ts). Screenshots (screenshots/panel_populated.png, screenshots/panel_empty.png). Unit tests (tests/, 7 files, 44 tests). README.md (run/test/integration points), VERIFICATION.md (real command outputs).
 
 ## Acceptance criteria mapping (AC quoted verbatim)
 
@@ -49,21 +49,21 @@ $ npx tsc --noEmit
 (no output, exit code 0 — zero type errors under strict mode)
 
 $ npx vitest run
- ✓ tests/topPages.test.tsx (6 tests) 398ms
- ✓ tests/panel.test.tsx (7 tests) 521ms
- ✓ tests/funnel.test.tsx (9 tests) 271ms
- ✓ tests/line.test.tsx (4 tests) 228ms
- ✓ tests/metricCards.test.tsx (5 tests) 112ms
- ✓ tests/pageName.test.ts (6 tests) 11ms
- ✓ tests/mock.test.ts (6 tests) 331ms
+ ✓ tests/mock.test.ts (6 tests) 336ms
+ ✓ tests/topPages.test.tsx (7 tests) 516ms
+ ✓ tests/panel.test.tsx (7 tests) 558ms
+ ✓ tests/funnel.test.tsx (9 tests) 318ms
+ ✓ tests/line.test.tsx (4 tests) 229ms
+ ✓ tests/metricCards.test.tsx (5 tests) 120ms
+ ✓ tests/pageName.test.ts (6 tests) 10ms
 
  Test Files  7 passed (7)
-      Tests  43 passed (43)
+      Tests  44 passed (44)
 
 $ npm run build
-dist/assets/index-DPnSMxiP.js   1,190.93 kB │ gzip: 394.10 kB
+dist/assets/index-Ct7PB2A-.js   1,191.14 kB │ gzip: 394.24 kB
 dist/assets/index-De_zrRM6.css    1.51 kB │ gzip:   0.66 kB
-✓ built in 10.29s
+✓ built in 10.69s
 
 Screenshots were taken in headless Chromium (1440px viewport, full page) against the production build served by vite preview.
 
@@ -74,3 +74,9 @@ fetchPanelAggregation() in src/mocks/mockAggregation.ts is the panel's single da
 ## Scope boundaries respected
 
 Delivered exactly the panel: two metric cards (认证覆盖率 / 月活跃会员企业占比, each with month-over-month change), the daily/monthly activity line chart, the two funnel bar groups with per-step headcount and conversion rate labels, the top-10 pages table (页面名称 / PV / UV with inline bars in cells), the Chinese page-name mapping table shipped with the component, mocks, screenshots, unit tests, README and VERIFICATION.md. The real aggregation endpoint, real-data wiring, auth scope logic and third-party API costs are excluded per the agreed scope.
+
+## Declared conventions
+
+- Funnel labels: every step carries its headcount and its conversion rate to the NEXT step; the last step has no next step, so it renders the headcount only (asserted in tests, including the single-step edge case).
+- Top-10 mechanism: TopPagesTable sorts incoming pages by PV descending and caps the render at 10 rows in code, so the table stays correct even if the future aggregation endpoint returns unsorted or untruncated data.
+- Component-library choice: the platform convention for the workbench frontend is React + TypeScript + TDesign. The panel ships self-contained UI primitives (plain React elements for cards/table) and uses ECharts for the charts (TDesign has no chart engine). Rationale: the panel mounts into the S2-WB workbench which already provides the TDesign system, so the panel avoids a hard runtime dependency on a second component library; the mapping to TDesign primitives is 1:1 if the core team prefers it (documented in README).

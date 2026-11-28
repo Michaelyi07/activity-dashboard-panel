@@ -25,7 +25,7 @@ no client name anywhere.
 | `src/components/EChart.tsx` | ECharts init/setOption/dispose wrapper with canvas-less fallback |
 | `src/mocks/mockAggregation.ts` | Fictional mock payload + `fetchPanelAggregation` stub + `EMPTY_AGGREGATION` |
 | `src/demo.tsx`, `index.html`, `src/demo.css` | Demo page used for the screenshots (`?mode=empty` renders the empty state) |
-| `tests/` | Vitest + Testing Library unit/component tests (7 files, 43 tests) |
+| `tests/` | Vitest + Testing Library unit/component tests (7 files, 44 tests) |
 | `screenshots/panel_populated.png` | Populated dashboard screenshot (funnel labels visible) |
 | `screenshots/panel_empty.png` | Empty-data screenshot (axes kept + 暂无数据 hints) |
 
@@ -54,6 +54,31 @@ state (same route the screenshots were taken from).
 `KnownPagePath` union type is derived from the map keys, so consumer code
 referencing a wrong path fails at compile time. Unknown paths coming from data
 render as-is (`displayName()` never throws); `null`/`undefined` render `—`.
+
+## Component-library choice (declared deviation note)
+
+The platform convention for the workbench frontend is React + TypeScript +
+TDesign. This panel ships self-contained UI primitives (plain React elements
+for the metric cards and the table) and uses ECharts for the charts (TDesign
+has no chart engine of its own). Rationale: the panel mounts into the S2-WB
+workbench, which already provides the TDesign component system, so the panel
+avoids a hard runtime dependency on a second component library and stays
+self-contained for review. Mapping is 1:1 if the core team prefers TDesign
+primitives here: `MetricCard` → `tdesign-react` Card, `TopPagesTable` →
+`tdesign-react` Table with custom cell render for the inline bars.
+
+## Funnel label convention (declared)
+
+Every funnel step is labeled with its headcount and its conversion rate to the
+NEXT step. The last step of a funnel has no next step, so its conversion rate
+is undefined and it renders the headcount only — this convention (including
+the single-step edge case) is asserted by `tests/funnel.test.tsx`.
+
+## Top-10 mechanism
+
+`TopPagesTable` enforces "top 10" in code: it sorts the incoming pages by PV
+descending and caps the render at 10 rows, so the table stays correct even if
+a future aggregation endpoint returns unsorted or untruncated data.
 
 ## Test environment note
 
