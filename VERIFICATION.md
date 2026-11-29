@@ -3,8 +3,9 @@
 ## Environment
 
 - Windows 10 (10.0.19045); Node v22.22.2; npm 10.9.7
-- Installed dependency versions (npm registry, install date 2026-11-28):
-  react 18.3.1, react-dom 18.3.1, echarts 5.6.0, typescript 5.6.3,
+- Installed dependency versions (npm registry, install dates 2026-11-28 / 2026-11-29):
+  react 18.3.1, react-dom 18.3.1, echarts 5.6.0, tdesign-react 1.18.6
+  (tdesign-icons-react 0.6.12 installed transitively), typescript 5.6.3,
   vite 6.4.3, vitest 3.2.7, jsdom 25.0.1, @testing-library/react 16.3.3,
   @testing-library/dom 10.4.2, @testing-library/jest-dom 6.9.1,
   @vitejs/plugin-react 4.7.0
@@ -20,20 +21,19 @@ $ npx tsc --noEmit
 
 ```text
 $ npx vitest run
- ✓ tests/mock.test.ts (6 tests) 326ms
+ ✓ tests/mock.test.ts (6 tests) 324ms
    ✓ mock aggregation (interface stub) > fetchPanelAggregation resolves to the mock payload (stub swap point)  304ms
- ✓ tests/topPages.test.tsx (7 tests) 556ms
- ✓ tests/panel.test.tsx (7 tests) 595ms
-   ✓ ActivityPanel state machine > ready: populated data renders cards, line, BOTH funnels and the table  325ms
- ✓ tests/funnel.test.tsx (11 tests) 346ms
- ✓ tests/metricCards.test.tsx (5 tests) 116ms
- ✓ tests/line.test.tsx (4 tests) 218ms
- ✓ tests/pageName.test.ts (6 tests) 10ms
+ ✓ tests/funnel.test.tsx (11 tests) 661ms
+ ✓ tests/panel.test.tsx (7 tests) 1656ms
+ ✓ tests/topPages.test.tsx (7 tests) 2202ms
+ ✓ tests/pageName.test.ts (6 tests) 21ms
+ ✓ tests/line.test.tsx (4 tests) 389ms
+ ✓ tests/metricCards.test.tsx (5 tests) 223ms
 
  Test Files  7 passed (7)
       Tests  46 passed (46)
-   Start at  22:12:48
-   Duration  17.75s (transform 634ms, setup 4.12s, collect 5.95s, tests 2.17s, environment 25.78s, prepare 3.23s)
+   Start at  00:23:09
+   Duration  119.28s
 ```
 
 Coverage mapping to the acceptance criteria:
@@ -60,9 +60,9 @@ Coverage mapping to the acceptance criteria:
 
 ```text
 $ npm run build
-dist/assets/index-Da8FIgZ7.js   1,191.14 kB │ gzip: 394.20 kB
-dist/assets/index-De_zrRM6.css    1.51 kB │ gzip:   0.66 kB
-✓ built in 15.77s
+dist/assets/index-iw0XjLEf.css    182.09 kB │ gzip:  19.79 kB
+dist/assets/index-DywWB5_r.js   1,690.07 kB │ gzip: 542.22 kB
+✓ built in 48.45s
 ```
 
 ## Screenshots (real Chromium rendering)
@@ -70,12 +70,14 @@ dist/assets/index-De_zrRM6.css    1.51 kB │ gzip:   0.66 kB
 Both screenshots were taken from the production build (`vite preview`) in
 headless Chromium at 1440px viewport, full page:
 
-- `screenshots/panel_populated.png` — populated state: two metric cards with
-  环比 arrows, 日活/月活 line chart, both funnel groups with every step labeled
-  (headcount · conversion rate), top-10 table with Chinese page names and
-  inline PV/UV bars (one unmapped path shown as-is).
-- `screenshots/panel_empty.png` — empty state (`/?mode=empty`): 暂无数据 banners
-  and in-chart hints, axes and table headers kept, metric cards show 环比 —.
+- `screenshots/panel_populated.png` — populated state: two TDesign metric cards
+  (`Card` + `Tag` MoM badges with 环比 arrows), 日活/月活 line chart, both funnel
+  groups with every step labeled (headcount · conversion rate), TDesign top-10
+  table with Chinese page names and inline PV/UV bars (one unmapped path shown
+  as-is).
+- `screenshots/panel_empty.png` — empty state (`/?mode=empty`): TDesign `Alert`
+  暂无数据 banners and in-chart hints, axes and table headers kept, metric cards
+  show 环比 —.
 
 ## Known test-environment caveat (documented, not a defect)
 

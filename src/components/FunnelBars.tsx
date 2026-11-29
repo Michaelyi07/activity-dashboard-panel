@@ -4,6 +4,7 @@
 // 空数据态：图表容器与坐标轴仍然渲染（option 含空类目轴），叠加
 // 「暂无数据」横幅与画布内提示，不出现空白画布。
 
+import { Alert } from 'tdesign-react';
 import { buildFunnelOption, EMPTY_CHART_HINT } from '../chartOptions';
 import { EChart } from './EChart';
 import type { FunnelStep } from '../types';
@@ -24,9 +25,7 @@ export function FunnelBars({ title, steps }: FunnelBarsProps) {
         testId={`funnel-chart-${title}`}
       />
       {empty ? (
-        <div className="empty-banner" data-testid="empty-banner">
-          {EMPTY_CHART_HINT}
-        </div>
+        <Alert theme="info" message={EMPTY_CHART_HINT} data-testid="empty-banner" />
       ) : null}
     </section>
   );

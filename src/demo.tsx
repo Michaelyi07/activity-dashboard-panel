@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ActivityPanel } from './components/ActivityPanel';
 import { fetchPanelAggregation, EMPTY_AGGREGATION } from './mocks/mockAggregation';
+import 'tdesign-react/es/style/index.css';
 import './demo.css';
 
 const mode = new URLSearchParams(window.location.search).get('mode');

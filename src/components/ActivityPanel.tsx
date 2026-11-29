@@ -7,6 +7,7 @@
 // TOP10 表为空、两指标卡值全 0 —— 同时成立才算 empty。
 
 import { useCallback, useEffect, useState } from 'react';
+import { Alert, Button } from 'tdesign-react';
 import type { PanelAggregation, PanelStatus } from '../types';
 import { MetricCard } from './MetricCard';
 import { ActivityLineChart } from './ActivityLineChart';
@@ -59,9 +60,7 @@ export function ActivityPanel({ fetchAggregation }: ActivityPanelProps) {
     return (
       <div className="panel" data-testid="activity-panel" data-status="loading">
         <h2>小程序活跃面板</h2>
-        <div className="empty-banner" data-testid="loading-banner">
-          数据加载中…
-        </div>
+        <Alert theme="info" message="数据加载中…" data-testid="loading-banner" />
       </div>
     );
   }
@@ -70,12 +69,10 @@ export function ActivityPanel({ fetchAggregation }: ActivityPanelProps) {
     return (
       <div className="panel" data-testid="activity-panel" data-status="error">
         <h2>小程序活跃面板</h2>
-        <div className="error-banner" data-testid="error-banner">
-          数据加载失败，请稍后重试
-        </div>
-        <button type="button" onClick={load} data-testid="retry-button">
+        <Alert theme="error" message="数据加载失败，请稍后重试" data-testid="error-banner" />
+        <Button variant="outline" theme="primary" onClick={load} data-testid="retry-button">
           重试
-        </button>
+        </Button>
       </div>
     );
   }
@@ -86,9 +83,7 @@ export function ActivityPanel({ fetchAggregation }: ActivityPanelProps) {
     <div className="panel" data-testid="activity-panel" data-status={status}>
       <h2>小程序活跃面板</h2>
       {empty ? (
-        <div className="empty-banner" data-testid="empty-banner">
-          {EMPTY_CHART_HINT}
-        </div>
+        <Alert theme="info" message={EMPTY_CHART_HINT} data-testid="empty-banner" />
       ) : null}
       <div className="metric-cards" data-testid="metric-cards">
         <MetricCard label="认证覆盖率" data={agg.metrics.certificationCoverage} />
