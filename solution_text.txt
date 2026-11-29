@@ -38,10 +38,38 @@ The workbench convention React + TypeScript + TDesign is now followed for every 
 
    momText keeps the accepted round-1 behavior verbatim: previous = 0 renders 环比 — (never NaN), otherwise 环比 ↑/↓ x.x%.
 
-3. Top-10 pages table — src/components/TopPagesTable.tsx renders with the tdesign-react Table. The row-level test hook rides on the Table rowAttributes prop; the 页面名称 / PV / UV columns keep their verbatim titles, the 页面名称 cells go through displayName() (unmapped paths render as-is), and the inline bars render through custom cell functions scaled to the column maximum:
+3. Top-10 pages table — src/components/TopPagesTable.tsx renders with the tdesign-react Table. The row-level test hook rides on the Table rowAttributes prop; the 页面名称 cells go through displayName() (unmapped paths render as-is), and the inline bars render through custom cell functions scaled to the column maximum:
 
    import { Alert, Table } from 'tdesign-react';
    import type { PrimaryTableCol } from 'tdesign-react';
+   ...
+   const columns: PrimaryTableCol<TableRow>[] = [
+     {
+       colKey: 'path',
+       title: '页面名称',
+       cell: ({ row }) => displayName(row.path),
+     },
+     {
+       colKey: 'pv',
+       title: 'PV',
+       cell: ({ row }) => (
+         <>
+           <span className="cell-value">{row.pv}</span>
+           <InlineBar value={row.pv} max={maxPv} testId="pv-bar" />
+         </>
+       ),
+     },
+     {
+       colKey: 'uv',
+       title: 'UV',
+       cell: ({ row }) => (
+         <>
+           <span className="cell-value">{row.uv}</span>
+           <InlineBar value={row.uv} max={maxUv} testId="uv-bar" />
+         </>
+       ),
+     },
+   ];
    ...
    <Table<TableRow>
      data={rows}
