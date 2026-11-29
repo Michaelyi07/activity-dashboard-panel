@@ -1,0 +1,115 @@
+Solution (rework round 1) — mini-program activity panel: charts and page ranking
+
+Public repo (anonymously retrievable): https://github.com/Michaelyi07/activity-dashboard-panel
+Rework commit: @HEAD7@ (full SHA @HEAD@).
+
+## What changed in this rework (the single item in the rework notice)
+
+The workbench convention React + TypeScript + TDesign is now followed for every non-chart part. The charts remain ECharts, exactly the boundary the rework notice allows ("图表用 ECharts 没有问题"; TDesign has no chart engine). Reference implementations pointed out in the notice (#1886, #1891) declare tdesign-react and reference it in code — this repo now does the same.
+
+1. package.json declares tdesign-react in dependencies (installed version 1.18.6; tdesign-icons-react 0.6.12 arrives transitively):
+
+   "dependencies": {
+     "echarts": "^5.5.1",
+     "react": "^18.3.1",
+     "react-dom": "^18.3.1",
+     "tdesign-react": "^1.18.6"
+   }
+
+2. Metric cards — src/components/MetricCard.tsx renders with the tdesign-react Card container and a Tag badge for the month-over-month change (theme success on a rise, danger on a drop, default when not computable):
+
+   import { Card, Tag } from 'tdesign-react';
+   ...
+   <Card bordered className="metric-card" bodyClassName="metric-card__body">
+     <div data-testid="metric-card" data-label={label}>
+       <div className="metric-card__label">{label}</div>
+       <div className="metric-card__value">{formatPercent(data.current)}</div>
+       <div className="metric-card__mom-row">
+         <span
+           className={'metric-card__mom' + (up ? ' mom-up' : down ? ' mom-down' : '')}
+           data-testid="metric-mom"
+         >
+           <Tag theme={momTheme} variant="light-outline">{momText}</Tag>
+         </span>
+       </div>
+       <div className="metric-card__previous">上期 {formatPercent(data.previous)}</div>
+     </div>
+   </Card>
+
+   momText keeps the accepted round-1 behavior verbatim: previous = 0 renders 环比 — (never NaN), otherwise 环比 ↑/↓ x.x%.
+
+3. Top-10 pages table — src/components/TopPagesTable.tsx renders with the tdesign-react Table. The row-level test hook rides on the Table rowAttributes prop; the 页面名称 / PV / UV columns keep their verbatim titles, the 页面名称 cells go through displayName() (unmapped paths render as-is), and the inline bars render through custom cell functions scaled to the column maximum:
+
+   import { Alert, Table } from 'tdesign-react';
+   import type { PrimaryTableCol } from 'tdesign-react';
+   ...
+   <Table<TableRow>
+     data={rows}
+     columns={columns}
+     rowKey="__key"
+     size="small"
+     rowAttributes={{ 'data-testid': 'top-page-row' }}
+   />
+
+4. Loading / empty / error banners and the retry control — src/components/ActivityPanel.tsx, src/components/FunnelBars.tsx and src/components/TopPagesTable.tsx use tdesign-react Alert and Button:
+
+   <Alert theme="info" message="数据加载中…" data-testid="loading-banner" />
+   <Alert theme="error" message="数据加载失败，请稍后重试" data-testid="error-banner" />
+   <Alert theme="info" message={EMPTY_CHART_HINT} data-testid="empty-banner" />
+   <!-- EMPTY_CHART_HINT is the in-chart hint string 暂无数据 (src/chartOptions.ts) -->
+   <Button variant="outline" theme="primary" onClick={load} data-testid="retry-button">重试</Button>
+
+5. The TDesign base stylesheet is loaded in the demo entry (src/demo.tsx):
+
+   import 'tdesign-react/es/style/index.css';
+
+Boundary check: the only remaining chart-related imports are `import * as echarts from 'echarts'` in src/components/EChart.tsx and src/components/ActivityLineChart.tsx, plus the option builders in src/chartOptions.ts. Every other UI surface (cards, badges, table, banners, button) imports from 'tdesign-react'.
+
+## Unchanged on purpose (the rework notice: 图表与测试都不用动)
+
+The rework commit touches 12 files: the four UI components (MetricCard.tsx, TopPagesTable.tsx, ActivityPanel.tsx, FunnelBars.tsx), src/demo.css, src/demo.tsx, package.json, package-lock.json, README.md, VERIFICATION.md and the two regenerated screenshots. Zero changes under tests/ (7 files, 46 tests, byte-identical to the accepted round 1) and zero changes to the chart code (src/chartOptions.ts, src/components/EChart.tsx, src/components/ActivityLineChart.tsx). The three acceptance criteria verified in round 1 are re-verified below on the rework commit.
+
+## Acceptance criteria mapping (re-verified on the rework commit; AC quoted verbatim)
+
+AC-1: "In the dashboard screenshots, both funnel groups are labeled with user counts and conversion rates"
+- Implementation unchanged: buildFunnelOption() materializes static per-bar label strings at option-build time for EVERY step of BOTH groups (资源大厅: 浏览 → 对接请求; 活动: 浏览 → 报名 → 签到), each carrying headcount AND rate against the previous step, one decimal (216/1280 = 16.875% → 16.9%; 342/1850 = 18.486% → 18.5%; 289/342 = 84.5029% → 84.5%; first steps are the 100% baseline).
+- tests/funnel.test.tsx (unchanged, green) still asserts '1280人 · 100%' / '216人 · 16.9%' / '1850人 · 100%' / '342人 · 18.5%' / '289人 · 84.5%' and the step-name arrays ['浏览','对接请求'] / ['浏览','报名','签到'].
+- Regenerated screenshots/panel_populated.png shows both groups with every step labeled, now inside the TDesign-styled panel.
+
+AC-2: "Page paths not in the mapping table are displayed as-is without errors (unit test)"
+- Implementation unchanged (src/pageNameMap.ts displayName(): mapped path → Chinese name, unmapped → raw string, null/undefined → —; no-throw loop in tests/pageName.test.ts).
+- The TDesign Table renders /q4-roadshow-landing as-is in the 页面名称 column; tests/topPages.test.tsx (unchanged, green) asserts it, and the regenerated populated screenshot shows the raw path in the table.
+
+AC-3: "A screenshot of the empty data state is available"
+- Regenerated screenshots/panel_empty.png (/?mode=empty): every chart keeps its axes plus an in-chart 暂无数据 hint, the empty-state banners render as tdesign-react Alert, the table headers (页面名称 / PV / UV) are kept, and the metric cards show 环比 —. tests/panel.test.tsx empty-state assertions (unchanged, green) cover the same state machine.
+
+## Verification record (real commands and raw output, rework commit @HEAD7@)
+
+Environment: Windows 10 (10.0.19045); Node v22.22.2; npm 10.9.7; react 18.3.1; react-dom 18.3.1; echarts 5.6.0; tdesign-react 1.18.6; typescript 5.6.3; vitest 3.2.7; jsdom 25.0.1; @testing-library/react 16.3.3 (tdesign-react installed 2026-11-29, the rest 2026-11-28).
+
+$ npx tsc --noEmit
+(no output, exit code 0 — zero type errors under strict mode)
+
+$ npx vitest run
+ ✓ tests/mock.test.ts (6 tests) 324ms
+ ✓ tests/funnel.test.tsx (11 tests) 661ms
+ ✓ tests/panel.test.tsx (7 tests) 1656ms
+ ✓ tests/topPages.test.tsx (7 tests) 2202ms
+ ✓ tests/pageName.test.ts (6 tests) 21ms
+ ✓ tests/line.test.tsx (4 tests) 389ms
+ ✓ tests/metricCards.test.tsx (5 tests) 223ms
+
+ Test Files  7 passed (7)
+      Tests  46 passed (46)
+
+$ npm run build
+dist/assets/index-iw0XjLEf.css    182.09 kB │ gzip:  19.79 kB
+dist/assets/index-DywWB5_r.js   1,690.07 kB │ gzip: 542.22 kB
+✓ built in 48.45s
+
+Screenshots were regenerated from this production build served by vite preview, headless Chromium, 1440px viewport, full page. In the populated screenshot the TDesign-styled panel shows: 认证覆盖率 86.5% with 环比 ↑ 5.4% badge and 上期 82.1%, 月活跃会员企业占比 71% with 环比 ↓ 4.8% badge and 上期 74.6%, the 日活与月活 line chart, both labeled funnel groups, and the top-10 table with Chinese page names (首页, 资源大厅, 活动列表, 活动详情, 知识库, 会员权益, 商机流转, 活动报名, /q4-roadshow-landing, SOP 工作台) and inline PV/UV bars.
+
+## Notes
+
+- The page-name mapping table (src/pageNameMap.ts), the mock payload (src/mocks/mockAggregation.ts) and the in-code top-10 mechanism (sort by PV descending, cap at 10 rows) are unchanged from the accepted round 1.
+- All data is fictional; no real personal or enterprise information; no client name appears anywhere.
